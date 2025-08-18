@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/industrial-vision.schema.json",
+  "title": "Industrial Vision AppConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "interface": {"type": "string", "enum": ["GigE", "USB"]},
+        "ip": {"type": ["string", "null"]},
+        "exposure_us": {"type": "integer", "minimum": 1},
+        "gain_db": {"type": "number"},
+        "pixel_format": {"type": "string"},
+        "roi": {
+          "type": "object",
+          "properties": {
+            "x": {"type": "integer", "minimum": 0},
+            "y": {"type": "integer", "minimum": 0},
+            "w": {"type": "integer", "minimum": 1},
+            "h": {"type": "integer", "minimum": 1}
+          },
+          "required": ["x", "y", "w", "h"],
+          "additionalProperties": false
+        },
+        "trigger": {
+          "type": "object",
+          "properties": {
+            "mode": {"type": "string", "enum": ["Software", "External"]}
+          },
+          "required": ["mode"],
+          "additionalProperties": false
+        },
+        "heartbeat_ms": {"type": "integer", "minimum": 100}
+      },
+      "required": ["interface", "exposure_us", "gain_db", "pixel_format", "roi", "trigger", "heartbeat_ms"]
+    },
+    "light": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "endpoint": {"type": "string"},
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ch": {"type": "integer", "minimum": 1},
+              "intensity": {"type": "integer", "minimum": 0, "maximum": 100},
+              "pulse_us": {"type": "integer", "minimum": 1}
+            },
+            "required": ["ch", "intensity", "pulse_us"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["endpoint", "channels"]
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "threshold": {"type": "number", "minimum": 0, "maximum": 1},
+        "low_conf_threshold": {"type": "number", "minimum": 0, "maximum": 1},
+        "timeout_ms": {"type": "integer", "minimum": 1},
+        "retries": {"type": "integer", "minimum": 0},
+        "hysteresis_margin": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "required": ["threshold", "low_conf_threshold", "timeout_ms", "retries", "hysteresis_margin"]
+    },
+    "comm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tcp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {"type": "string", "enum": ["server", "client"]},
+            "bind": {"type": ["string", "null"]},
+            "target": {"type": ["string", "null"]}
+          },
+          "required": ["mode"]
+        },
+        "modbus": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "role": {"type": "string", "enum": ["server"]},
+            "port": {"type": "integer", "minimum": 1}
+          },
+          "required": ["role", "port"]
+        },
+        "s7": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rack": {"type": "integer", "minimum": 0},
+            "slot": {"type": "integer", "minimum": 0},
+            "plc_ip": {"type": "string"},
+            "db_no": {"type": "integer", "minimum": 1}
+          },
+          "required": ["rack", "slot", "plc_ip", "db_no"]
+        }
+      },
+      "required": ["tcp", "modbus", "s7"]
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cycle_budget_ms": {"type": "integer", "minimum": 1},
+        "max_jitter_ms": {"type": "integer", "minimum": 0}
+      },
+      "required": ["cycle_budget_ms", "max_jitter_ms"]
+    }
+  },
+  "required": ["camera", "light", "ai", "comm", "timing"]
+}
+
