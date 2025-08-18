@@ -1,0 +1,179 @@
+{
+  "error_codes": {
+    "0": {
+      "name": "NO_ERROR",
+      "description": "系统正常运行",
+      "severity": "INFO",
+      "action": "none"
+    },
+    "1000": {
+      "name": "CAMERA_CONNECTION_FAILED",
+      "description": "相机连接失败",
+      "severity": "ERROR",
+      "action": "retry_connection",
+      "recovery": "检查网络连接和相机电源"
+    },
+    "1001": {
+      "name": "CAMERA_TIMEOUT",
+      "description": "相机采集超时",
+      "severity": "WARNING",
+      "action": "retry_grab",
+      "recovery": "检查触发信号和曝光时间"
+    },
+    "1002": {
+      "name": "CAMERA_FRAME_LOSS",
+      "description": "相机丢帧",
+      "severity": "WARNING",
+      "action": "log_warning",
+      "recovery": "检查网络带宽和缓冲区设置"
+    },
+    "2000": {
+      "name": "LIGHT_CONNECTION_FAILED",
+      "description": "光源控制器连接失败",
+      "severity": "ERROR",
+      "action": "retry_connection",
+      "recovery": "检查光源控制器网络连接"
+    },
+    "2001": {
+      "name": "LIGHT_TIMEOUT",
+      "description": "光源控制超时",
+      "severity": "WARNING",
+      "action": "use_fallback_intensity",
+      "recovery": "使用备用亮度值继续检测"
+    },
+    "2002": {
+      "name": "LIGHT_CHANNEL_ERROR",
+      "description": "光源通道错误",
+      "severity": "ERROR",
+      "action": "disable_channel",
+      "recovery": "禁用故障通道，使用其他通道"
+    },
+    "3000": {
+      "name": "AI_SERVICE_UNAVAILABLE",
+      "description": "AI服务不可用",
+      "severity": "ERROR",
+      "action": "retry_request",
+      "recovery": "检查网络连接和API密钥"
+    },
+    "3001": {
+      "name": "AI_TIMEOUT",
+      "description": "AI推理超时",
+      "severity": "WARNING",
+      "action": "default_fail",
+      "recovery": "标记为FAIL，记录超时事件"
+    },
+    "3002": {
+      "name": "AI_LOW_CONFIDENCE",
+      "description": "AI置信度过低",
+      "severity": "INFO",
+      "action": "manual_review",
+      "recovery": "标记为需要人工复检"
+    },
+    "4000": {
+      "name": "TCP_CONNECTION_FAILED",
+      "description": "TCP连接失败",
+      "severity": "ERROR",
+      "action": "retry_connection",
+      "recovery": "检查网络连接和端口配置"
+    },
+    "4001": {
+      "name": "MODBUS_CONNECTION_FAILED",
+      "description": "Modbus TCP连接失败",
+      "severity": "ERROR",
+      "action": "retry_connection",
+      "recovery": "检查Modbus服务器状态"
+    },
+    "4002": {
+      "name": "S7_CONNECTION_FAILED",
+      "description": "西门子PLC连接失败",
+      "severity": "ERROR",
+      "action": "retry_connection",
+      "recovery": "检查PLC网络配置和DB访问权限"
+    },
+    "4003": {
+      "name": "COMMUNICATION_TIMEOUT",
+      "description": "通讯超时",
+      "severity": "WARNING",
+      "action": "buffer_data",
+      "recovery": "缓存数据，稍后重试发送"
+    },
+    "5000": {
+      "name": "SYSTEM_OVERLOAD",
+      "description": "系统过载",
+      "severity": "WARNING",
+      "action": "reduce_framerate",
+      "recovery": "降低采集帧率，优化处理流程"
+    },
+    "5001": {
+      "name": "MEMORY_INSUFFICIENT",
+      "description": "内存不足",
+      "severity": "ERROR",
+      "action": "garbage_collect",
+      "recovery": "清理缓存，释放内存资源"
+    },
+    "5002": {
+      "name": "DISK_SPACE_LOW",
+      "description": "磁盘空间不足",
+      "severity": "WARNING",
+      "action": "cleanup_logs",
+      "recovery": "清理旧日志和图像文件"
+    },
+    "6000": {
+      "name": "CONFIG_LOAD_FAILED",
+      "description": "配置文件加载失败",
+      "severity": "ERROR",
+      "action": "use_default_config",
+      "recovery": "使用默认配置启动系统"
+    },
+    "6001": {
+      "name": "PARAMETER_INVALID",
+      "description": "参数无效",
+      "severity": "WARNING",
+      "action": "use_default_value",
+      "recovery": "使用默认参数值"
+    },
+    "7000": {
+      "name": "IMAGE_PROCESSING_FAILED",
+      "description": "图像处理失败",
+      "severity": "ERROR",
+      "action": "skip_processing",
+      "recovery": "跳过预处理，使用原始图像"
+    },
+    "7001": {
+      "name": "ROI_EXTRACTION_FAILED",
+      "description": "ROI提取失败",
+      "severity": "WARNING",
+      "action": "use_full_image",
+      "recovery": "使用完整图像进行检测"
+    },
+    "9999": {
+      "name": "UNKNOWN_ERROR",
+      "description": "未知错误",
+      "severity": "ERROR",
+      "action": "system_restart",
+      "recovery": "记录错误信息，重启系统"
+    }
+  },
+  "severity_levels": {
+    "INFO": {
+      "level": 0,
+      "color": "green",
+      "action_required": false
+    },
+    "WARNING": {
+      "level": 1,
+      "color": "yellow",
+      "action_required": true
+    },
+    "ERROR": {
+      "level": 2,
+      "color": "red",
+      "action_required": true
+    },
+    "CRITICAL": {
+      "level": 3,
+      "color": "purple",
+      "action_required": true
+    }
+  }
+}
