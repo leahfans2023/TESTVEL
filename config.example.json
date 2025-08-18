@@ -1,0 +1,30 @@
+{
+  "camera": {
+    "interface": "GigE",
+    "ip": "192.168.1.10",
+    "exposure_us": 8000,
+    "gain_db": 6.0,
+    "pixel_format": "Mono8",
+    "roi": { "x": 0, "y": 0, "w": 1280, "h": 1024 },
+    "trigger": { "mode": "Software" },
+    "heartbeat_ms": 1000
+  },
+  "light": {
+    "endpoint": "tcp://192.168.1.20:4000",
+    "channels": [{ "ch": 1, "intensity": 60, "pulse_us": 5000 }]
+  },
+  "ai": {
+    "threshold": 0.65,
+    "low_conf_threshold": 0.55,
+    "timeout_ms": 300,
+    "retries": 1,
+    "hysteresis_margin": 0.05
+  },
+  "comm": {
+    "tcp": { "mode": "server", "bind": "0.0.0.0:5001" },
+    "modbus": { "role": "server", "port": 1502 },
+    "s7": { "rack": 0, "slot": 1, "plc_ip": "192.168.1.30", "db_no": 10 }
+  },
+  "timing": { "cycle_budget_ms": 120, "max_jitter_ms": 20 }
+}
+
