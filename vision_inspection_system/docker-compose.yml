@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  vision-system:
+    build: .
+    image: vision-inspection:latest
+    container_name: vision-inspection-system
+    restart: unless-stopped
+    
+    ports:
+      - "5000:5000"  # Web界面
+      - "5001:5001"  # TCP通讯
+      - "502:502"    # Modbus TCP
+    
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - CAMERA_IP=${CAMERA_IP:-192.168.1.10}
+      - LIGHT_IP=${LIGHT_IP:-192.168.1.20}
+      - PLC_IP=${PLC_IP:-192.168.1.30}
+      - VISION_LOG_LEVEL=${LOG_LEVEL:-INFO}
+    
+    volumes:
+      - ./config:/app/config
+      - ./logs:/app/logs
+      - ./data:/app/data
+      - /dev/bus/usb:/dev/bus/usb  # USB相机支持
+    
+    devices:
+      - /dev/video0:/dev/video0  # 视频设备（如果使用USB相机）
+    
+    networks:
+      - vision-net
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # 可选：Redis缓存服务
+  redis:
+    image: redis:7-alpine
+    container_name: vision-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - vision-net
+    command: redis-server --appendonly yes
+
+  # 可选：PostgreSQL数据库
+  postgres:
+    image: postgres:15-alpine
+    container_name: vision-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=vision_system
+      - POSTGRES_USER=vision
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-vision123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - vision-net
+
+  # 可选：Grafana监控
+  grafana:
+    image: grafana/grafana:latest
+    container_name: vision-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_INSTALL_PLUGINS=redis-datasource
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources
+    networks:
+      - vision-net
+    depends_on:
+      - vision-system
+
+networks:
+  vision-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  redis-data:
+  postgres-data:
+  grafana-data:
