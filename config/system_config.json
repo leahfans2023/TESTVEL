@@ -1,0 +1,243 @@
+{
+  "system": {
+    "name": "Industrial Vision Inspection System",
+    "version": "1.0.0",
+    "debug": true,
+    "log_level": "INFO"
+  },
+  "camera": {
+    "interface": "GigE",
+    "brand": "Basler",
+    "model": "acA1920-40gm",
+    "ip": "192.168.1.10",
+    "port": 3956,
+    "timeout_ms": 5000,
+    "exposure_us": 8000,
+    "gain_db": 6.0,
+    "gamma": 1.0,
+    "pixel_format": "Mono8",
+    "roi": {
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080
+    },
+    "trigger": {
+      "mode": "Software",
+      "source": "Line1",
+      "activation": "RisingEdge",
+      "delay_us": 0
+    },
+    "acquisition": {
+      "frame_rate": 30.0,
+      "burst_count": 1,
+      "continuous": false
+    },
+    "health_check": {
+      "interval_s": 30,
+      "max_frame_loss": 5,
+      "reconnect_attempts": 3
+    }
+  },
+  "light": {
+    "controller": "OPT-LS400",
+    "protocol": "TCP",
+    "endpoint": "tcp://192.168.1.20:4000",
+    "timeout_ms": 1000,
+    "channels": [
+      {
+        "ch": 1,
+        "name": "Ring Light",
+        "intensity": 60,
+        "pulse_us": 5000,
+        "trigger_delay_us": 100
+      },
+      {
+        "ch": 2,
+        "name": "Back Light",
+        "intensity": 80,
+        "pulse_us": 5000,
+        "trigger_delay_us": 0
+      }
+    ],
+    "sequence": {
+      "pre_trigger_on_time_ms": 10,
+      "post_trigger_off_time_ms": 5
+    },
+    "fallback": {
+      "intensity": 50,
+      "retry_attempts": 2
+    }
+  },
+  "image_processing": {
+    "preprocessing": {
+      "denoise": {
+        "enabled": true,
+        "method": "gaussian",
+        "kernel_size": 3,
+        "sigma": 0.8
+      },
+      "histogram_equalization": {
+        "enabled": false,
+        "clip_limit": 2.0
+      },
+      "geometric_correction": {
+        "enabled": false,
+        "calibration_file": "data/models/camera_calibration.json"
+      }
+    },
+    "roi_extraction": {
+      "enabled": true,
+      "regions": [
+        {
+          "name": "inspection_area",
+          "x": 400,
+          "y": 300,
+          "w": 800,
+          "h": 600,
+          "rotation": 0
+        }
+      ]
+    },
+    "visualization": {
+      "overlay_roi": true,
+      "overlay_results": true,
+      "save_processed": false
+    }
+  },
+  "ai": {
+    "provider": "gemini",
+    "model": "gemini-1.5-flash",
+    "api_key_env": "GEMINI_API_KEY",
+    "classification": {
+      "task": "binary",
+      "classes": ["PASS", "FAIL"],
+      "threshold": 0.65,
+      "low_confidence_threshold": 0.55,
+      "hysteresis": {
+        "enabled": true,
+        "pass_to_fail": 0.6,
+        "fail_to_pass": 0.7
+      }
+    },
+    "request": {
+      "timeout_ms": 3000,
+      "retries": 2,
+      "retry_delay_ms": 500,
+      "max_image_size": 1024,
+      "compression_quality": 85
+    },
+    "prompt": {
+      "system": "You are an industrial quality inspector. Analyze the image and determine if the product PASSES or FAILS quality inspection.",
+      "user_template": "Inspect this product image for defects. Look for: scratches, dents, discoloration, missing parts, dimensional issues. Respond with only 'PASS' or 'FAIL' and confidence score."
+    }
+  },
+  "communication": {
+    "tcp": {
+      "enabled": true,
+      "mode": "server",
+      "bind_ip": "0.0.0.0",
+      "port": 5001,
+      "max_connections": 10,
+      "keepalive": true,
+      "timeout_ms": 5000,
+      "message_format": "json",
+      "heartbeat_interval_s": 10
+    },
+    "modbus_tcp": {
+      "enabled": true,
+      "role": "server",
+      "bind_ip": "0.0.0.0",
+      "port": 502,
+      "unit_id": 1,
+      "timeout_ms": 1000,
+      "registers": {
+        "coils": {
+          "result_pass": 1,
+          "result_fail": 2,
+          "system_ready": 3,
+          "system_error": 4,
+          "camera_connected": 5,
+          "light_connected": 6,
+          "ai_available": 7
+        },
+        "holding_registers": {
+          "score_x1000": 40001,
+          "error_code": 40002,
+          "cycle_time_ms": 40003,
+          "heartbeat": 40010,
+          "total_inspections": 40011,
+          "pass_count": 40012,
+          "fail_count": 40013
+        }
+      }
+    },
+    "s7": {
+      "enabled": false,
+      "plc_ip": "192.168.1.30",
+      "rack": 0,
+      "slot": 1,
+      "timeout_ms": 2000,
+      "db_number": 10,
+      "mapping": {
+        "result_pass": "DBX0.0",
+        "result_fail": "DBX0.1",
+        "system_ready": "DBX0.2",
+        "system_error": "DBX0.3",
+        "score_x1000": "DBW2",
+        "error_code": "DBW4",
+        "cycle_time_ms": "DBW6",
+        "heartbeat": "DBW8"
+      }
+    }
+  },
+  "timing": {
+    "cycle_budget_ms": 120,
+    "max_jitter_ms": 20,
+    "inspection_timeout_ms": 5000,
+    "communication_timeout_ms": 1000,
+    "watchdog_interval_s": 5
+  },
+  "error_handling": {
+    "camera_disconnect": {
+      "action": "retry",
+      "max_attempts": 3,
+      "retry_interval_s": 5,
+      "fallback": "alarm"
+    },
+    "light_timeout": {
+      "action": "fallback_intensity",
+      "fallback_value": 50,
+      "max_attempts": 2
+    },
+    "ai_timeout": {
+      "action": "default_fail",
+      "log_level": "ERROR"
+    },
+    "communication_error": {
+      "action": "buffer_results",
+      "buffer_size": 100,
+      "retry_interval_s": 10
+    }
+  },
+  "quality_metrics": {
+    "target_cycle_time_ms": 100,
+    "max_false_positive_rate": 0.02,
+    "max_false_negative_rate": 0.01,
+    "min_uptime_hours": 8,
+    "min_communication_success_rate": 0.999
+  },
+  "data_logging": {
+    "save_images": {
+      "enabled": true,
+      "save_pass": false,
+      "save_fail": true,
+      "retention_days": 30
+    },
+    "metrics": {
+      "enabled": true,
+      "interval_s": 60,
+      "retention_days": 90
+    }
+  }
+}

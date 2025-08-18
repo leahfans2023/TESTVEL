@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工业视觉检测系统 - 控制台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-connected {
+            background-color: #27ae60;
+        }
+
+        .status-disconnected {
+            background-color: #e74c3c;
+        }
+
+        .status-warning {
+            background-color: #f39c12;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .metric-label {
+            font-weight: 500;
+            color: #666;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .log-container {
+            grid-column: 1 / -1;
+            background: #2c3e50;
+            color: #ecf0f1;
+            border-radius: 12px;
+            padding: 1.5rem;
+            font-family: 'Courier New', monospace;
+            height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-header {
+            color: #3498db;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .log-entry {
+            margin: 0.25rem 0;
+            padding: 0.25rem 0;
+            border-left: 3px solid transparent;
+            padding-left: 0.5rem;
+        }
+
+        .log-info {
+            border-left-color: #3498db;
+        }
+
+        .log-success {
+            border-left-color: #27ae60;
+        }
+
+        .log-warning {
+            border-left-color: #f39c12;
+        }
+
+        .log-error {
+            border-left-color: #e74c3c;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #ecf0f1;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            transition: width 0.3s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 1000;
+        }
+
+        .connection-connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .connection-disconnected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .control-panel {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status" id="connectionStatus">
+        连接中...
+    </div>
+
+    <header class="header">
+        <h1>🔍 工业视觉检测系统控制台</h1>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <!-- 系统状态卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">系统状态</h3>
+                    <div class="status-indicator" id="systemStatus"></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">运行状态</span>
+                    <span class="metric-value" id="systemState">初始化中</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">运行时间</span>
+                    <span class="metric-value" id="uptime">0s</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">系统负载</span>
+                    <span class="metric-value" id="systemLoad">0%</span>
+                </div>
+            </div>
+
+            <!-- 相机状态卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">相机状态</h3>
+                    <div class="status-indicator" id="cameraStatus"></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">连接状态</span>
+                    <span class="metric-value" id="cameraConnection">未知</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">采集状态</span>
+                    <span class="metric-value" id="cameraAcquisition">未知</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">帧率</span>
+                    <span class="metric-value" id="cameraFps">0 fps</span>
+                </div>
+            </div>
+
+            <!-- 光源状态卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">光源状态</h3>
+                    <div class="status-indicator" id="lightStatus"></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">连接状态</span>
+                    <span class="metric-value" id="lightConnection">未知</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">激活通道</span>
+                    <span class="metric-value" id="activeChannels">0</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">触发成功率</span>
+                    <span class="metric-value" id="lightSuccessRate">0%</span>
+                </div>
+            </div>
+
+            <!-- AI状态卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">AI检测</h3>
+                    <div class="status-indicator" id="aiStatus"></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">服务状态</span>
+                    <span class="metric-value" id="aiAvailable">未知</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">平均处理时间</span>
+                    <span class="metric-value" id="aiProcessingTime">0ms</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">置信度</span>
+                    <span class="metric-value" id="aiConfidence">0%</span>
+                </div>
+            </div>
+
+            <!-- 检测统计卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">检测统计</h3>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalInspections">0</div>
+                        <div class="stat-label">总检测数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="passCount">0</div>
+                        <div class="stat-label">通过</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="failCount">0</div>
+                        <div class="stat-label">失败</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="errorCount">0</div>
+                        <div class="stat-label">错误</div>
+                    </div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">通过率</span>
+                    <span class="metric-value" id="passRate">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="passRateProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 控制面板卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">系统控制</h3>
+                </div>
+                <div class="control-panel">
+                    <button class="btn btn-success" onclick="triggerInspection()">
+                        🔍 单次检测
+                    </button>
+                    <button class="btn btn-warning" onclick="runSystemTest()">
+                        🧪 系统测试
+                    </button>
+                    <button class="btn" onclick="refreshStatus()">
+                        🔄 刷新状态
+                    </button>
+                </div>
+            </div>
+
+            <!-- 日志显示 -->
+            <div class="log-container">
+                <div class="log-header">📋 系统日志</div>
+                <div id="logContent">
+                    <div class="log-entry log-info">系统初始化中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class InspectionDashboard {
+            constructor() {
+                this.ws = null;
+                this.reconnectInterval = 5000;
+                this.maxLogs = 100;
+                this.isConnected = false;
+                
+                this.init();
+            }
+            
+            init() {
+                this.connectWebSocket();
+                this.startHeartbeat();
+            }
+            
+            connectWebSocket() {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const wsUrl = `${protocol}//${window.location.host}/ws`;
+                
+                this.ws = new WebSocket(wsUrl);
+                
+                this.ws.onopen = () => {
+                    this.isConnected = true;
+                    this.updateConnectionStatus(true);
+                    this.addLog('WebSocket连接已建立', 'success');
+                };
+                
+                this.ws.onmessage = (event) => {
+                    try {
+                        const message = JSON.parse(event.data);
+                        this.handleMessage(message);
+                    } catch (e) {
+                        console.error('Failed to parse WebSocket message:', e);
+                    }
+                };
+                
+                this.ws.onclose = () => {
+                    this.isConnected = false;
+                    this.updateConnectionStatus(false);
+                    this.addLog('WebSocket连接已断开，尝试重连...', 'warning');
+                    setTimeout(() => this.connectWebSocket(), this.reconnectInterval);
+                };
+                
+                this.ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    this.addLog('WebSocket连接错误', 'error');
+                };
+            }
+            
+            handleMessage(message) {
+                switch (message.type) {
+                    case 'status_update':
+                        this.updateSystemStatus(message.data);
+                        break;
+                    case 'inspection_result':
+                        this.handleInspectionResult(message.data);
+                        break;
+                    case 'pong':
+                        // 心跳响应
+                        break;
+                    case 'heartbeat':
+                        // 服务器心跳
+                        break;
+                    default:
+                        console.log('Unknown message type:', message.type);
+                }
+            }
+            
+            updateSystemStatus(data) {
+                // 更新系统状态
+                const systemState = data.system_state || 'unknown';
+                document.getElementById('systemState').textContent = this.translateSystemState(systemState);
+                document.getElementById('uptime').textContent = this.formatUptime(data.uptime_seconds || 0);
+                
+                // 更新状态指示器
+                document.getElementById('systemStatus').className = 
+                    'status-indicator ' + this.getStatusClass(systemState === 'RUNNING');
+                
+                // 更新组件状态
+                if (data.components) {
+                    this.updateCameraStatus(data.components.camera);
+                    this.updateLightStatus(data.components.light);
+                    this.updateAIStatus(data.components.ai);
+                    this.updateInspectionStats(data.components.inspection);
+                }
+            }
+            
+            updateCameraStatus(cameraData) {
+                if (!cameraData) return;
+                
+                const connected = cameraData.connected || false;
+                const acquiring = cameraData.acquiring || false;
+                
+                document.getElementById('cameraConnection').textContent = connected ? '已连接' : '未连接';
+                document.getElementById('cameraAcquisition').textContent = acquiring ? '采集中' : '停止';
+                document.getElementById('cameraFps').textContent = `${(cameraData.fps_actual || 0).toFixed(1)} fps`;
+                
+                document.getElementById('cameraStatus').className = 
+                    'status-indicator ' + this.getStatusClass(connected);
+            }
+            
+            updateLightStatus(lightData) {
+                if (!lightData) return;
+                
+                const connected = lightData.connected || false;
+                const successRate = (lightData.success_rate || 0) * 100;
+                
+                document.getElementById('lightConnection').textContent = connected ? '已连接' : '未连接';
+                document.getElementById('activeChannels').textContent = lightData.active_channels || 0;
+                document.getElementById('lightSuccessRate').textContent = `${successRate.toFixed(1)}%`;
+                
+                document.getElementById('lightStatus').className = 
+                    'status-indicator ' + this.getStatusClass(connected);
+            }
+            
+            updateAIStatus(aiData) {
+                if (!aiData) return;
+                
+                const available = aiData.api_available || false;
+                
+                document.getElementById('aiAvailable').textContent = available ? '可用' : '不可用';
+                document.getElementById('aiProcessingTime').textContent = 
+                    `${(aiData.average_processing_time_ms || 0).toFixed(0)}ms`;
+                document.getElementById('aiConfidence').textContent = 
+                    `${((aiData.high_confidence_rate || 0) * 100).toFixed(1)}%`;
+                
+                document.getElementById('aiStatus').className = 
+                    'status-indicator ' + this.getStatusClass(available);
+            }
+            
+            updateInspectionStats(inspectionData) {
+                if (!inspectionData || !inspectionData.inspection_stats) return;
+                
+                const stats = inspectionData.inspection_stats;
+                
+                document.getElementById('totalInspections').textContent = stats.total || 0;
+                document.getElementById('passCount').textContent = stats.pass_count || 0;
+                document.getElementById('failCount').textContent = stats.fail_count || 0;
+                document.getElementById('errorCount').textContent = stats.error_count || 0;
+                
+                const passRate = (stats.pass_rate || 0) * 100;
+                document.getElementById('passRate').textContent = `${passRate.toFixed(1)}%`;
+                document.getElementById('passRateProgress').style.width = `${passRate}%`;
+            }
+            
+            handleInspectionResult(result) {
+                const status = result.result || 'UNKNOWN';
+                const confidence = ((result.confidence || 0) * 100).toFixed(1);
+                const time = (result.total_time_ms || 0).toFixed(0);
+                
+                const message = `检测完成: ${this.translateInspectionResult(status)} (置信度: ${confidence}%, 耗时: ${time}ms)`;
+                const logType = status === 'PASS' ? 'success' : status === 'FAIL' ? 'warning' : 'error';
+                
+                this.addLog(message, logType);
+            }
+            
+            updateConnectionStatus(connected) {
+                const statusEl = document.getElementById('connectionStatus');
+                if (connected) {
+                    statusEl.textContent = '✅ 已连接';
+                    statusEl.className = 'connection-status connection-connected';
+                } else {
+                    statusEl.textContent = '❌ 连接断开';
+                    statusEl.className = 'connection-status connection-disconnected';
+                }
+            }
+            
+            addLog(message, type = 'info') {
+                const logContent = document.getElementById('logContent');
+                const timestamp = new Date().toLocaleTimeString();
+                
+                const logEntry = document.createElement('div');
+                logEntry.className = `log-entry log-${type}`;
+                logEntry.textContent = `[${timestamp}] ${message}`;
+                
+                logContent.appendChild(logEntry);
+                
+                // 限制日志数量
+                while (logContent.children.length > this.maxLogs) {
+                    logContent.removeChild(logContent.firstChild);
+                }
+                
+                // 滚动到底部
+                logContent.scrollTop = logContent.scrollHeight;
+            }
+            
+            startHeartbeat() {
+                setInterval(() => {
+                    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                        this.ws.send(JSON.stringify({ type: 'ping', timestamp: Date.now() }));
+                    }
+                }, 30000); // 每30秒发送心跳
+            }
+            
+            // 辅助方法
+            translateSystemState(state) {
+                const states = {
+                    'IDLE': '空闲',
+                    'RUNNING': '运行中',
+                    'ERROR': '错误',
+                    'MAINTENANCE': '维护中'
+                };
+                return states[state] || state;
+            }
+            
+            translateInspectionResult(result) {
+                const results = {
+                    'PASS': '通过',
+                    'FAIL': '失败',
+                    'ERROR': '错误',
+                    'UNKNOWN': '未知'
+                };
+                return results[result] || result;
+            }
+            
+            getStatusClass(isGood) {
+                return isGood ? 'status-connected' : 'status-disconnected';
+            }
+            
+            formatUptime(seconds) {
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = Math.floor(seconds % 60);
+                
+                if (hours > 0) {
+                    return `${hours}h ${minutes}m ${secs}s`;
+                } else if (minutes > 0) {
+                    return `${minutes}m ${secs}s`;
+                } else {
+                    return `${secs}s`;
+                }
+            }
+        }
+        
+        // 全局函数
+        let dashboard = null;
+        
+        function triggerInspection() {
+            fetch('/api/inspection/single', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        dashboard.addLog('单次检测已触发', 'info');
+                    } else {
+                        dashboard.addLog(`检测触发失败: ${data.message}`, 'error');
+                    }
+                })
+                .catch(error => {
+                    dashboard.addLog(`检测触发错误: ${error.message}`, 'error');
+                });
+        }
+        
+        function runSystemTest() {
+            dashboard.addLog('开始系统测试...', 'info');
+            
+            fetch('/api/test', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    let passCount = 0;
+                    let totalCount = 0;
+                    
+                    for (const [testName, result] of Object.entries(data)) {
+                        totalCount++;
+                        if (result.success) {
+                            passCount++;
+                            dashboard.addLog(`✅ ${testName}: 通过`, 'success');
+                        } else {
+                            dashboard.addLog(`❌ ${testName}: 失败 - ${result.error}`, 'error');
+                        }
+                    }
+                    
+                    const passRate = ((passCount / totalCount) * 100).toFixed(1);
+                    dashboard.addLog(`系统测试完成: ${passCount}/${totalCount} 通过 (${passRate}%)`, 
+                                   passCount === totalCount ? 'success' : 'warning');
+                })
+                .catch(error => {
+                    dashboard.addLog(`系统测试错误: ${error.message}`, 'error');
+                });
+        }
+        
+        function refreshStatus() {
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    dashboard.updateSystemStatus(data);
+                    dashboard.addLog('状态已刷新', 'info');
+                })
+                .catch(error => {
+                    dashboard.addLog(`状态刷新失败: ${error.message}`, 'error');
+                });
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            dashboard = new InspectionDashboard();
+        });
+    </script>
+</body>
+</html>
