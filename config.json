@@ -1,0 +1,61 @@
+{
+  "camera": {
+    "interface": "GigE",
+    "ip": null,
+    "exposure_us": 8000,
+    "gain_db": 6.0,
+    "pixel_format": "Mono8",
+    "roi": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1024
+    },
+    "trigger": {
+      "mode": "Software"
+    },
+    "frame_rate": 30.0,
+    "model": null,
+    "brand": null
+  },
+  "light": {
+    "endpoint": "tcp://192.168.1.20:4000",
+    "channels": [
+      {
+        "ch": 1,
+        "intensity": 60,
+        "pulse_us": 5000
+      }
+    ],
+    "controller_model": null,
+    "protocol": "TCP"
+  },
+  "ai": {
+    "threshold": 0.65,
+    "low_conf_threshold": 0.55,
+    "timeout_ms": 300,
+    "retries": 1
+  },
+  "comm": {
+    "tcp": {
+      "mode": "server",
+      "bind": "0.0.0.0:5001"
+    },
+    "modbus": {
+      "role": "server",
+      "port": 15020,
+      "host": "0.0.0.0"
+    },
+    "s7": {
+      "rack": 0,
+      "slot": 1,
+      "plc_ip": "192.168.1.30",
+      "db_no": 10
+    }
+  },
+  "timing": {
+    "cycle_budget_ms": 120,
+    "max_jitter_ms": 20,
+    "strategy_on_exception": "retry"
+  }
+}
