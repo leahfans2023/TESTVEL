@@ -1,0 +1,303 @@
+{
+  "camera": {
+    "interface": "GigE",
+    "ip": "192.168.1.10",
+    "mac": "",
+    "serial_number": "",
+    "exposure_us": 8000,
+    "gain_db": 6.0,
+    "gamma": 1.0,
+    "white_balance": {
+      "auto": false,
+      "red": 1.2,
+      "green": 1.0,
+      "blue": 1.4
+    },
+    "pixel_format": "Mono8",
+    "roi": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 1024
+    },
+    "trigger": {
+      "mode": "Software",
+      "source": "Software",
+      "activation": "RisingEdge",
+      "delay_us": 0
+    },
+    "buffer": {
+      "count": 10,
+      "mode": "OldestFirst"
+    },
+    "heartbeat": {
+      "enabled": true,
+      "timeout_ms": 3000
+    },
+    "packet": {
+      "size": 1500,
+      "delay_us": 0
+    }
+  },
+  "light": {
+    "protocol": "tcp",
+    "endpoint": "192.168.1.20:4000",
+    "connection": {
+      "timeout_ms": 3000,
+      "retry_count": 3,
+      "retry_delay_ms": 500
+    },
+    "channels": [
+      {
+        "id": 1,
+        "name": "主光源",
+        "type": "continuous",
+        "intensity_percent": 60,
+        "pulse_width_us": 5000,
+        "trigger_delay_us": 100,
+        "fallback_intensity": 40
+      },
+      {
+        "id": 2,
+        "name": "背光源",
+        "type": "strobe",
+        "intensity_percent": 80,
+        "pulse_width_us": 3000,
+        "trigger_delay_us": 0,
+        "fallback_intensity": 60
+      }
+    ],
+    "safety": {
+      "max_continuous_on_ms": 30000,
+      "cool_down_ms": 1000,
+      "over_temp_threshold_c": 60
+    }
+  },
+  "ai": {
+    "model": "gemini-pro-vision",
+    "api_key": "${GEMINI_API_KEY}",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+    "classification": {
+      "type": "binary",
+      "classes": ["pass", "fail"],
+      "prompt_template": "Analyze this industrial inspection image. Determine if the product PASSES or FAILS quality control. Focus on defects, contamination, or dimensional issues. Respond with only 'pass' or 'fail' and a confidence score.",
+      "threshold": 0.65,
+      "low_confidence_threshold": 0.55,
+      "hysteresis": {
+        "enabled": true,
+        "high": 0.70,
+        "low": 0.60
+      }
+    },
+    "request": {
+      "timeout_ms": 300,
+      "retry_count": 1,
+      "retry_delay_ms": 100,
+      "max_image_size_kb": 4096
+    },
+    "cache": {
+      "enabled": true,
+      "ttl_ms": 5000,
+      "max_entries": 100
+    }
+  },
+  "comm": {
+    "tcp": {
+      "mode": "server",
+      "bind_address": "0.0.0.0",
+      "bind_port": 5001,
+      "protocol": "json",
+      "max_connections": 10,
+      "buffer_size": 4096,
+      "heartbeat_interval_ms": 1000,
+      "message_format": {
+        "type": "json",
+        "fields": ["timestamp", "result", "score", "error_code", "cycle_time_ms", "image_id"]
+      }
+    },
+    "modbus": {
+      "role": "server",
+      "bind_address": "0.0.0.0",
+      "port": 502,
+      "slave_id": 1,
+      "register_mapping": {
+        "coils": {
+          "1": "RESULT_PASS",
+          "2": "RESULT_FAIL",
+          "3": "SYSTEM_READY",
+          "4": "CAMERA_OK",
+          "5": "LIGHT_OK",
+          "6": "AI_OK",
+          "7": "COMM_OK",
+          "8": "TRIGGER_ENABLE"
+        },
+        "holding_registers": {
+          "40001": "SCORE_X1000",
+          "40002": "ERROR_CODE",
+          "40003": "CYCLE_TIME_MS",
+          "40004": "TOTAL_COUNT_HIGH",
+          "40005": "TOTAL_COUNT_LOW",
+          "40006": "PASS_COUNT_HIGH",
+          "40007": "PASS_COUNT_LOW",
+          "40008": "FAIL_COUNT_HIGH",
+          "40009": "FAIL_COUNT_LOW",
+          "40010": "HEARTBEAT"
+        },
+        "input_registers": {
+          "30001": "CAMERA_FPS",
+          "30002": "LIGHT_TEMP_C",
+          "30003": "CPU_USAGE_PERCENT",
+          "30004": "MEMORY_USAGE_PERCENT"
+        }
+      }
+    },
+    "s7": {
+      "enabled": true,
+      "plc_ip": "192.168.1.30",
+      "rack": 0,
+      "slot": 1,
+      "connection": {
+        "timeout_ms": 3000,
+        "retry_count": 3,
+        "retry_delay_ms": 1000
+      },
+      "db_mapping": {
+        "db_number": 100,
+        "layout": {
+          "DBX0.0": "RESULT_PASS",
+          "DBX0.1": "RESULT_FAIL",
+          "DBX0.2": "SYSTEM_READY",
+          "DBX0.3": "CAMERA_OK",
+          "DBX0.4": "LIGHT_OK",
+          "DBX0.5": "AI_OK",
+          "DBX0.6": "COMM_OK",
+          "DBX0.7": "TRIGGER_ACK",
+          "DBX1.0": "TRIGGER_REQUEST",
+          "DBW2": "SCORE_X1000",
+          "DBW4": "ERROR_CODE",
+          "DBW6": "CYCLE_TIME_MS",
+          "DBD8": "TOTAL_COUNT",
+          "DBD12": "PASS_COUNT",
+          "DBD16": "FAIL_COUNT",
+          "DBW20": "HEARTBEAT"
+        }
+      }
+    }
+  },
+  "image_processing": {
+    "preprocessing": {
+      "denoise": {
+        "enabled": true,
+        "method": "gaussian",
+        "kernel_size": 3,
+        "sigma": 1.0
+      },
+      "histogram_equalization": {
+        "enabled": false,
+        "method": "adaptive",
+        "clip_limit": 2.0,
+        "tile_size": 8
+      },
+      "distortion_correction": {
+        "enabled": false,
+        "camera_matrix": null,
+        "distortion_coeffs": null
+      },
+      "perspective_correction": {
+        "enabled": false,
+        "reference_points": null
+      }
+    },
+    "roi_extraction": {
+      "enabled": true,
+      "regions": [
+        {
+          "name": "inspection_area",
+          "x": 100,
+          "y": 100,
+          "width": 1080,
+          "height": 824,
+          "rotation": 0
+        }
+      ]
+    },
+    "visualization": {
+      "overlay_roi": true,
+      "overlay_results": true,
+      "overlay_timestamp": true,
+      "result_colors": {
+        "pass": [0, 255, 0],
+        "fail": [255, 0, 0],
+        "uncertain": [255, 255, 0]
+      }
+    }
+  },
+  "timing": {
+    "cycle_budget_ms": 120,
+    "max_jitter_ms": 20,
+    "phases": {
+      "trigger_to_exposure_ms": 5,
+      "exposure_to_readout_ms": 10,
+      "readout_to_processing_ms": 20,
+      "processing_to_ai_ms": 30,
+      "ai_to_output_ms": 10
+    },
+    "watchdog": {
+      "enabled": true,
+      "timeout_ms": 200,
+      "action": "alarm_and_retry"
+    }
+  },
+  "error_recovery": {
+    "camera": {
+      "reconnect_attempts": 3,
+      "reconnect_delay_ms": 1000,
+      "fallback_mode": "last_good_image"
+    },
+    "light": {
+      "reconnect_attempts": 3,
+      "reconnect_delay_ms": 500,
+      "fallback_intensity": 50
+    },
+    "ai": {
+      "fallback_threshold": 0.5,
+      "use_local_model": false,
+      "cache_last_result": true
+    },
+    "comm": {
+      "buffer_overflow_action": "drop_oldest",
+      "reconnect_interval_ms": 5000
+    }
+  },
+  "logging": {
+    "level": "INFO",
+    "file": {
+      "enabled": true,
+      "path": "logs/vision_system.log",
+      "max_size_mb": 100,
+      "backup_count": 10,
+      "rotation": "daily"
+    },
+    "console": {
+      "enabled": true,
+      "colored": true
+    },
+    "remote": {
+      "enabled": false,
+      "endpoint": "syslog://192.168.1.100:514"
+    }
+  },
+  "performance": {
+    "targets": {
+      "max_cycle_time_ms": 120,
+      "min_fps": 8,
+      "max_cpu_percent": 80,
+      "max_memory_mb": 2048
+    },
+    "monitoring": {
+      "enabled": true,
+      "interval_ms": 1000,
+      "metrics": ["fps", "cycle_time", "cpu", "memory", "network", "disk"]
+    }
+  }
+}

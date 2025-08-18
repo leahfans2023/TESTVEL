@@ -1,0 +1,246 @@
+{
+  "error_codes": {
+    "0": {
+      "name": "NO_ERROR",
+      "description": "系统正常运行",
+      "severity": "INFO",
+      "recovery": "none"
+    },
+    "1000": {
+      "name": "CAMERA_CONNECTION_FAILED",
+      "description": "相机连接失败",
+      "severity": "CRITICAL",
+      "recovery": "reconnect",
+      "retry_count": 3,
+      "retry_delay_ms": 1000
+    },
+    "1001": {
+      "name": "CAMERA_GRAB_TIMEOUT",
+      "description": "相机采集超时",
+      "severity": "ERROR",
+      "recovery": "retry_grab",
+      "retry_count": 2,
+      "retry_delay_ms": 100
+    },
+    "1002": {
+      "name": "CAMERA_BUFFER_OVERFLOW",
+      "description": "相机缓冲区溢出",
+      "severity": "WARNING",
+      "recovery": "clear_buffer",
+      "action": "drop_oldest_frame"
+    },
+    "1003": {
+      "name": "CAMERA_PACKET_LOSS",
+      "description": "网络丢包",
+      "severity": "WARNING",
+      "recovery": "adjust_packet_size",
+      "threshold_percent": 1
+    },
+    "1004": {
+      "name": "CAMERA_PARAMETER_ERROR",
+      "description": "相机参数设置失败",
+      "severity": "ERROR",
+      "recovery": "use_default_params"
+    },
+    "2000": {
+      "name": "LIGHT_CONNECTION_FAILED",
+      "description": "光源控制器连接失败",
+      "severity": "ERROR",
+      "recovery": "reconnect",
+      "retry_count": 3,
+      "retry_delay_ms": 500,
+      "fallback": "use_default_intensity"
+    },
+    "2001": {
+      "name": "LIGHT_COMMAND_TIMEOUT",
+      "description": "光源命令超时",
+      "severity": "WARNING",
+      "recovery": "retry_command",
+      "retry_count": 2
+    },
+    "2002": {
+      "name": "LIGHT_OVER_TEMPERATURE",
+      "description": "光源过热",
+      "severity": "CRITICAL",
+      "recovery": "cool_down",
+      "cool_down_ms": 5000,
+      "reduce_intensity_percent": 20
+    },
+    "2003": {
+      "name": "LIGHT_CHANNEL_FAULT",
+      "description": "光源通道故障",
+      "severity": "ERROR",
+      "recovery": "switch_backup_channel"
+    },
+    "3000": {
+      "name": "AI_API_ERROR",
+      "description": "AI API调用失败",
+      "severity": "ERROR",
+      "recovery": "retry_with_backoff",
+      "retry_count": 2,
+      "backoff_factor": 2
+    },
+    "3001": {
+      "name": "AI_TIMEOUT",
+      "description": "AI推理超时",
+      "severity": "WARNING",
+      "recovery": "use_cached_result",
+      "timeout_ms": 300
+    },
+    "3002": {
+      "name": "AI_LOW_CONFIDENCE",
+      "description": "AI置信度过低",
+      "severity": "WARNING",
+      "recovery": "manual_review",
+      "threshold": 0.55
+    },
+    "3003": {
+      "name": "AI_QUOTA_EXCEEDED",
+      "description": "AI配额超限",
+      "severity": "CRITICAL",
+      "recovery": "throttle_requests",
+      "wait_ms": 60000
+    },
+    "3004": {
+      "name": "AI_INVALID_RESPONSE",
+      "description": "AI返回格式错误",
+      "severity": "ERROR",
+      "recovery": "use_default_result"
+    },
+    "4000": {
+      "name": "TCP_CONNECTION_LOST",
+      "description": "TCP连接断开",
+      "severity": "ERROR",
+      "recovery": "reconnect",
+      "retry_interval_ms": 5000
+    },
+    "4001": {
+      "name": "TCP_SEND_FAILED",
+      "description": "TCP发送失败",
+      "severity": "WARNING",
+      "recovery": "buffer_and_retry",
+      "buffer_size": 100
+    },
+    "4002": {
+      "name": "TCP_BUFFER_FULL",
+      "description": "TCP缓冲区满",
+      "severity": "WARNING",
+      "recovery": "drop_oldest",
+      "keep_last": 50
+    },
+    "5000": {
+      "name": "MODBUS_CONNECTION_FAILED",
+      "description": "Modbus连接失败",
+      "severity": "ERROR",
+      "recovery": "reconnect",
+      "retry_count": 3
+    },
+    "5001": {
+      "name": "MODBUS_WRITE_ERROR",
+      "description": "Modbus写入错误",
+      "severity": "WARNING",
+      "recovery": "retry_write",
+      "retry_count": 2
+    },
+    "5002": {
+      "name": "MODBUS_CRC_ERROR",
+      "description": "Modbus CRC校验错误",
+      "severity": "WARNING",
+      "recovery": "request_retransmit"
+    },
+    "6000": {
+      "name": "S7_CONNECTION_FAILED",
+      "description": "S7 PLC连接失败",
+      "severity": "ERROR",
+      "recovery": "reconnect",
+      "retry_count": 3,
+      "retry_delay_ms": 1000
+    },
+    "6001": {
+      "name": "S7_DB_ACCESS_ERROR",
+      "description": "S7 DB访问错误",
+      "severity": "ERROR",
+      "recovery": "verify_db_config"
+    },
+    "6002": {
+      "name": "S7_HANDSHAKE_TIMEOUT",
+      "description": "S7握手超时",
+      "severity": "WARNING",
+      "recovery": "reset_handshake",
+      "timeout_ms": 1000
+    },
+    "7000": {
+      "name": "IMAGE_PROCESSING_ERROR",
+      "description": "图像处理错误",
+      "severity": "ERROR",
+      "recovery": "skip_processing"
+    },
+    "7001": {
+      "name": "ROI_OUT_OF_BOUNDS",
+      "description": "ROI超出图像边界",
+      "severity": "ERROR",
+      "recovery": "use_full_image"
+    },
+    "8000": {
+      "name": "CYCLE_TIME_EXCEEDED",
+      "description": "周期时间超限",
+      "severity": "WARNING",
+      "recovery": "optimize_pipeline",
+      "threshold_ms": 120
+    },
+    "8001": {
+      "name": "MEMORY_LIMIT_EXCEEDED",
+      "description": "内存使用超限",
+      "severity": "CRITICAL",
+      "recovery": "garbage_collect",
+      "threshold_mb": 2048
+    },
+    "8002": {
+      "name": "CPU_OVERLOAD",
+      "description": "CPU过载",
+      "severity": "WARNING",
+      "recovery": "reduce_fps",
+      "threshold_percent": 80
+    },
+    "9000": {
+      "name": "CONFIG_LOAD_ERROR",
+      "description": "配置加载错误",
+      "severity": "CRITICAL",
+      "recovery": "use_default_config"
+    },
+    "9001": {
+      "name": "CONFIG_VALIDATION_ERROR",
+      "description": "配置验证失败",
+      "severity": "ERROR",
+      "recovery": "use_last_valid_config"
+    },
+    "9999": {
+      "name": "UNKNOWN_ERROR",
+      "description": "未知错误",
+      "severity": "ERROR",
+      "recovery": "log_and_continue"
+    }
+  },
+  "severity_levels": {
+    "INFO": {
+      "priority": 0,
+      "color": "green",
+      "action": "log_only"
+    },
+    "WARNING": {
+      "priority": 1,
+      "color": "yellow",
+      "action": "log_and_alert"
+    },
+    "ERROR": {
+      "priority": 2,
+      "color": "orange",
+      "action": "log_alert_retry"
+    },
+    "CRITICAL": {
+      "priority": 3,
+      "color": "red",
+      "action": "log_alert_escalate"
+    }
+  }
+}

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视觉检测系统 - 实时监控</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --info-color: #3498db;
+            --dark-bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: 600;
+            padding: 15px 20px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online { background: #27ae60; }
+        .status-offline { background: #e74c3c; }
+        .status-warning { background: #f39c12; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(39, 174, 96, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0); }
+        }
+
+        .image-container {
+            position: relative;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            min-height: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .overlay-info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .result-badge {
+            font-size: 24px;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            display: inline-block;
+            margin: 10px 0;
+        }
+
+        .result-pass {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .result-fail {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .result-uncertain {
+            background: linear-gradient(135deg, #f39c12, #f1c40f);
+            color: white;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255,255,255,0.05);
+            transform: rotate(45deg);
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .metric-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .control-btn {
+            border-radius: 25px;
+            padding: 10px 30px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            margin: 5px;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .log-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .log-entry {
+            padding: 5px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .log-error { color: #e74c3c; }
+        .log-warning { color: #f39c12; }
+        .log-info { color: #3498db; }
+        .log-success { color: #27ae60; }
+
+        .settings-panel {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .setting-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            stroke-dasharray: 339.292;
+            stroke-dashoffset: 339.292;
+            animation: progress 1s ease-out forwards;
+        }
+
+        @keyframes progress {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2><i class="fas fa-eye"></i> 视觉检测系统</h2>
+                    <p class="mb-0 text-muted">工业视觉在线检测与质量控制</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <span class="status-indicator status-online"></span>
+                    <span id="system-status">系统就绪</span>
+                    <span class="ms-3">运行时间: <span id="uptime">00:00:00</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="row">
+            <!-- Left Panel - Image & Results -->
+            <div class="col-lg-8">
+                <!-- Live Image -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-camera"></i> 实时图像
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="image-container">
+                            <img id="live-image" src="" alt="等待图像...">
+                            <div class="overlay-info">
+                                <div>FPS: <span id="camera-fps">0</span></div>
+                                <div>曝光: <span id="exposure">0</span> μs</div>
+                                <div>增益: <span id="gain">0</span> dB</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detection Result -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line"></i> 检测结果
+                    </div>
+                    <div class="card-body text-center">
+                        <div id="result-display">
+                            <span class="result-badge result-uncertain">等待检测</span>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-4">
+                                <div class="metric-card">
+                                    <div class="metric-label">置信度</div>
+                                    <div class="metric-value"><span id="confidence">0</span>%</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="metric-card" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">
+                                    <div class="metric-label">通过数</div>
+                                    <div class="metric-value" id="pass-count">0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="metric-card" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                                    <div class="metric-label">失败数</div>
+                                    <div class="metric-value" id="fail-count">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Controls & Status -->
+            <div class="col-lg-4">
+                <!-- Control Panel -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-sliders-h"></i> 控制面板
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-3">
+                            <button class="control-btn btn-start" onclick="startSystem()">
+                                <i class="fas fa-play"></i> 启动
+                            </button>
+                            <button class="control-btn btn-stop" onclick="stopSystem()">
+                                <i class="fas fa-stop"></i> 停止
+                            </button>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">检测模式</label>
+                            <select class="form-select" id="mode-select" onchange="changeMode()">
+                                <option value="continuous">连续检测</option>
+                                <option value="triggered">触发检测</option>
+                                <option value="manual">手动检测</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn btn-primary w-100" onclick="triggerInspection()">
+                            <i class="fas fa-camera-retro"></i> 手动触发
+                        </button>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-heartbeat"></i> 系统状态
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <i class="fas fa-camera status-indicator status-online"></i>
+                            相机: <span id="camera-status">正常</span>
+                        </div>
+                        <div class="mb-2">
+                            <i class="fas fa-lightbulb status-indicator status-online"></i>
+                            光源: <span id="light-status">正常</span>
+                        </div>
+                        <div class="mb-2">
+                            <i class="fas fa-brain status-indicator status-online"></i>
+                            AI引擎: <span id="ai-status">正常</span>
+                        </div>
+                        <div class="mb-2">
+                            <i class="fas fa-network-wired status-indicator status-online"></i>
+                            通讯: <span id="comm-status">正常</span>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <small class="text-muted">CPU使用率</small>
+                                <div class="h4"><span id="cpu-usage">0</span>%</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">内存使用率</small>
+                                <div class="h4"><span id="memory-usage">0</span>%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <small class="text-muted">周期时间</small>
+                            <div class="progress">
+                                <div class="progress-bar" id="cycle-time-bar" style="width: 0%">
+                                    <span id="cycle-time">0</span> ms
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie"></i> 统计信息
+                    </div>
+                    <div class="card-body">
+                        <canvas id="stats-chart"></canvas>
+                        <div class="mt-3 text-center">
+                            <small class="text-muted">总检测数</small>
+                            <div class="h3" id="total-count">0</div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-6 text-center">
+                                <small class="text-success">合格率</small>
+                                <div class="h5"><span id="pass-rate">0</span>%</div>
+                            </div>
+                            <div class="col-6 text-center">
+                                <small class="text-danger">不良率</small>
+                                <div class="h5"><span id="fail-rate">0</span>%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logs -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-terminal"></i> 系统日志
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="log-container" id="log-container">
+                            <div class="log-entry log-info">系统初始化完成</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+    <script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
+    <script>
+        // WebSocket连接
+        const socket = io();
+        
+        // 图表初始化
+        const ctx = document.getElementById('stats-chart').getContext('2d');
+        const statsChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['合格', '不良', '未定'],
+                datasets: [{
+                    data: [0, 0, 0],
+                    backgroundColor: [
+                        'rgba(39, 174, 96, 0.8)',
+                        'rgba(231, 76, 60, 0.8)',
+                        'rgba(243, 156, 18, 0.8)'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+        
+        // WebSocket事件处理
+        socket.on('connect', function() {
+            addLog('info', '已连接到服务器');
+        });
+        
+        socket.on('status_update', function(data) {
+            updateSystemStatus(data);
+        });
+        
+        socket.on('image_update', function(data) {
+            document.getElementById('live-image').src = data.image;
+        });
+        
+        socket.on('result_update', function(data) {
+            updateResult(data);
+        });
+        
+        // 更新系统状态
+        function updateSystemStatus(data) {
+            // 更新运行时间
+            if (data.stats && data.stats.uptime) {
+                const hours = Math.floor(data.stats.uptime / 3600);
+                const minutes = Math.floor((data.stats.uptime % 3600) / 60);
+                const seconds = Math.floor(data.stats.uptime % 60);
+                document.getElementById('uptime').textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            // 更新性能指标
+            if (data.performance) {
+                document.getElementById('cpu-usage').textContent = Math.round(data.performance.cpu_percent || 0);
+                document.getElementById('memory-usage').textContent = Math.round(data.performance.memory_percent || 0);
+                document.getElementById('camera-fps').textContent = (data.performance.camera_fps || 0).toFixed(1);
+            }
+            
+            // 更新统计
+            if (data.stats) {
+                document.getElementById('total-count').textContent = data.stats.total_cycles || 0;
+                document.getElementById('pass-count').textContent = data.stats.pass_count || 0;
+                document.getElementById('fail-count').textContent = data.stats.fail_count || 0;
+                
+                const total = data.stats.total_cycles || 0;
+                if (total > 0) {
+                    const passRate = ((data.stats.pass_count || 0) / total * 100).toFixed(1);
+                    const failRate = ((data.stats.fail_count || 0) / total * 100).toFixed(1);
+                    document.getElementById('pass-rate').textContent = passRate;
+                    document.getElementById('fail-rate').textContent = failRate;
+                    
+                    // 更新图表
+                    statsChart.data.datasets[0].data = [
+                        data.stats.pass_count || 0,
+                        data.stats.fail_count || 0,
+                        total - (data.stats.pass_count || 0) - (data.stats.fail_count || 0)
+                    ];
+                    statsChart.update();
+                }
+                
+                // 更新周期时间
+                const cycleTime = data.stats.avg_cycle_time_ms || 0;
+                document.getElementById('cycle-time').textContent = cycleTime.toFixed(1);
+                const cyclePercent = Math.min(cycleTime / 120 * 100, 100);
+                const cycleBar = document.getElementById('cycle-time-bar');
+                cycleBar.style.width = cyclePercent + '%';
+                cycleBar.className = 'progress-bar';
+                if (cyclePercent > 80) {
+                    cycleBar.classList.add('bg-danger');
+                } else if (cyclePercent > 60) {
+                    cycleBar.classList.add('bg-warning');
+                } else {
+                    cycleBar.classList.add('bg-success');
+                }
+            }
+        }
+        
+        // 更新检测结果
+        function updateResult(data) {
+            const resultDisplay = document.getElementById('result-display');
+            let badge = '';
+            
+            if (data.result === 'pass') {
+                badge = '<span class="result-badge result-pass">合格 PASS</span>';
+            } else if (data.result === 'fail') {
+                badge = '<span class="result-badge result-fail">不良 FAIL</span>';
+            } else {
+                badge = '<span class="result-badge result-uncertain">未定</span>';
+            }
+            
+            resultDisplay.innerHTML = badge;
+            
+            if (data.score !== undefined) {
+                document.getElementById('confidence').textContent = (data.score * 100).toFixed(1);
+            }
+        }
+        
+        // 控制函数
+        function startSystem() {
+            fetch('/api/start', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        addLog('success', '系统已启动');
+                    } else {
+                        addLog('error', '启动失败');
+                    }
+                });
+        }
+        
+        function stopSystem() {
+            fetch('/api/stop', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        addLog('warning', '系统已停止');
+                    }
+                });
+        }
+        
+        function changeMode() {
+            const mode = document.getElementById('mode-select').value;
+            fetch('/api/mode', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: mode })
+            });
+        }
+        
+        function triggerInspection() {
+            fetch('/api/trigger', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        addLog('info', '手动触发检测');
+                    }
+                });
+        }
+        
+        // 日志函数
+        function addLog(type, message) {
+            const logContainer = document.getElementById('log-container');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            entry.textContent = `[${timestamp}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            // 限制日志条数
+            while (logContainer.children.length > 100) {
+                logContainer.removeChild(logContainer.firstChild);
+            }
+        }
+        
+        // 定期获取状态
+        setInterval(() => {
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => updateSystemStatus(data));
+        }, 1000);
+        
+        // 初始化
+        addLog('info', '系统界面加载完成');
+    </script>
+</body>
+</html>
